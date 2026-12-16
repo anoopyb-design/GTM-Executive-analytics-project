@@ -1,0 +1,36 @@
+name: 'gtm_leadership_pathways'
+version: '1.0.0'
+config-version: 2
+
+profile: 'default'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  gtm_leadership_pathways:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  gtm_leadership_pathways:
+    my_profile_roles:
+      +column_types:
+        start_date: date
+        end_date: date
+        seniority_level: int64
+
+vars:
+  goal_date: '2036-12-01'

@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: stg_people
+    columns:
+      - name: person_id
+        data_tests: [unique, not_null]
+
+  - name: stg_roles
+    columns:
+      - name: role_id
+        data_tests: [unique, not_null]
+      - name: person_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_people'), field: person_id}
+      - name: company_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_companies'), field: company_id}
+      - name: raw_title
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_title_mapping'), field: raw_title}
+
+  - name: stg_companies
+    columns:
+      - name: company_id
+        data_tests: [unique, not_null]
+
+  - name: stg_title_mapping
+    columns:
+      - name: raw_title
+        data_tests: [unique, not_null]
+      - name: goal_family
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Head of SE", "Head of GTM"]
+
+  - name: stg_se_job_postings
+    columns:
+      - name: posting_id
+        data_tests: [unique, not_null]

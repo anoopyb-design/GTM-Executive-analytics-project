@@ -1,0 +1,8 @@
+version: 2
+sources:
+  - name: raw
+    database: sunny-buttress-453119-g6
+    schema: se_and_gtm_data
+    tables:
+      - name: se_and_gtm_data
+        description: All six CSVs in one table. Split by the _file column.
