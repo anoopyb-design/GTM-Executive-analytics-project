@@ -1,3 +1,5 @@
+-- Typical years spent at each level, per goal. Uses goal-specific data where there are
+-- at least 10 examples, otherwise falls back to all executives.
 with goal_people as (
     select person_id, 'Head of SE' as goal
     from {{ ref('stg_people') }}
@@ -15,13 +17,13 @@ measured as (
 
 pooled as (
     select seniority_level, count(*) as n_all,
-           approx_quantiles(tenure_months, 100)[offset(50)] as median_all
+           approx_quantiles(tenure_months, 100)[offset(50)] as median_months_all
     from measured group by 1
 ),
 
 by_goal as (
     select g.goal, m.seniority_level, count(*) as n_goal,
-           approx_quantiles(m.tenure_months, 100)[offset(50)] as median_goal
+           approx_quantiles(m.tenure_months, 100)[offset(50)] as median_months_goal
     from goal_people g join measured m on m.person_id = g.person_id
     group by 1, 2
 ),
@@ -38,10 +40,10 @@ select
     p.seniority_level,
     l.seniority_label,
     coalesce(b.n_goal, 0)                                                         as roles_measured_for_goal,
-    b.median_goal                                                                 as median_months_goal,
+    round(b.median_months_goal / 12, 2)                                           as median_years_goal,
     p.n_all                                                                       as roles_measured_all,
-    p.median_all                                                                  as median_months_all,
-    if(coalesce(b.n_goal, 0) >= 10, b.median_goal, p.median_all)                  as median_months_used,
+    round(p.median_months_all / 12, 2)                                            as median_years_all,
+    round(if(coalesce(b.n_goal, 0) >= 10, b.median_months_goal, p.median_months_all) / 12, 2) as median_years_used,
     if(coalesce(b.n_goal, 0) >= 10, 'goal-specific', 'all executives (fallback)') as source_used,
     case when if(coalesce(b.n_goal, 0) >= 10, b.n_goal, p.n_all) < 10 then 'low'
          when if(coalesce(b.n_goal, 0) >= 10, b.n_goal, p.n_all) < 30 then 'medium'
